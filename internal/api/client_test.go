@@ -178,3 +178,22 @@ func TestTransportLimits(t *testing.T) {
 		}
 	}
 }
+
+func TestNormalizeCookie(t *testing.T) {
+	cases := []struct {
+		in, want string
+	}{
+		{"HIDEVGW123456", "sessionId=HIDEVGW123456"},
+		{"  HIDEVGW123456  ", "sessionId=HIDEVGW123456"},
+		{"sessionId=HIDEVGW123456", "sessionId=HIDEVGW123456"},
+		{"lang=zh_CN; sessionId=HIDEVGW123456", "lang=zh_CN; sessionId=HIDEVGW123456"},
+		{"Cookie: sessionId=HIDEVGW123456", "sessionId=HIDEVGW123456"},
+		{"cookie: HIDEVGW123456", "sessionId=HIDEVGW123456"},
+		{"", ""},
+	}
+	for _, tc := range cases {
+		if got := NormalizeCookie(tc.in); got != tc.want {
+			t.Errorf("NormalizeCookie(%q) = %q, want %q", tc.in, got, tc.want)
+		}
+	}
+}

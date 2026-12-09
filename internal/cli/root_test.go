@@ -158,7 +158,7 @@ func TestCredentials(t *testing.T) {
 			t.Fatal(tc.cmd, err)
 		}
 	}
-	if s[config.Cookie] != "secret-cookie" || s[config.CSRF] != "" {
+	if s[config.Cookie] != "sessionId=secret-cookie" || s[config.CSRF] != "" {
 		t.Fatal("incorrect stored credentials")
 	}
 	t.Setenv("HIDEVLAB_COOKIE", "env-cookie")

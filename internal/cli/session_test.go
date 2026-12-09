@@ -68,7 +68,7 @@ func TestReadOnlyOverrides(t *testing.T) {
 	t.Setenv("HIDEVLAB_COOKIE", "env-cookie")
 	t.Setenv("HIDEVLAB_CSRF_TOKEN", "env-token")
 	s := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		if r.Header.Get("Cookie") != "flag-cookie" || r.Header.Get("x-csrf-token") != "env-token" {
+		if r.Header.Get("Cookie") != "sessionId=flag-cookie" || r.Header.Get("x-csrf-token") != "env-token" {
 			t.Error("incorrect credential precedence")
 		}
 		w.Header().Set("x-csrf-token", "new-token")
@@ -89,5 +89,15 @@ func TestRejectMalformedSSHCommand(t *testing.T) {
 		if err == nil || out != "" {
 			t.Fatal("unexpected stanza", out, err)
 		}
+	}
+}
+
+func TestBareSessionIDNormalized(t *testing.T) {
+	store := fakeStore{}
+	if _, err := run(t, store, "HIDEVGW_RAW_VALUE\n", "config", "set-session"); err != nil {
+		t.Fatal(err)
+	}
+	if got := store[config.Cookie]; got != "sessionId=HIDEVGW_RAW_VALUE" {
+		t.Fatalf("saved cookie = %q, want sessionId=HIDEVGW_RAW_VALUE", got)
 	}
 }

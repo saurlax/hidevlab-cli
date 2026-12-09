@@ -46,6 +46,20 @@ type Client struct {
 	pending      *flight
 }
 
+func NormalizeCookie(raw string) string {
+	s := strings.TrimSpace(raw)
+	if s == "" {
+		return ""
+	}
+	if len(s) >= len("cookie:") && strings.EqualFold(s[:len("cookie:")], "cookie:") {
+		s = strings.TrimSpace(s[len("cookie:"):])
+	}
+	if s != "" && !strings.Contains(s, "=") {
+		return "sessionId=" + s
+	}
+	return s
+}
+
 func New(base, cookie, token string, timeout time.Duration, save func(string)) (*Client, error) {
 	if err := ValidateBase(base); err != nil {
 		return nil, err
@@ -53,7 +67,7 @@ func New(base, cookie, token string, timeout time.Duration, save func(string)) (
 	if timeout <= 0 {
 		return nil, errors.New("timeout must be positive")
 	}
-	return &Client{base: strings.TrimRight(base, "/"), cookie: cookie, token: token, save: save, http: &http.Client{Timeout: timeout, CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}}, nil
+	return &Client{base: strings.TrimRight(base, "/"), cookie: NormalizeCookie(cookie), token: token, save: save, http: &http.Client{Timeout: timeout, CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}}, nil
 }
 
 func (c *Client) state() (string, uint64) {

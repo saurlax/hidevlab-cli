@@ -7,6 +7,7 @@ import (
 	"os"
 	"strings"
 
+	"github.com/saurlax/hidevlab-cli/internal/api"
 	"github.com/saurlax/hidevlab-cli/internal/config"
 	"github.com/spf13/cobra"
 	"golang.org/x/term"
@@ -38,12 +39,12 @@ func (o *options) resolve(key string) (string, string, error) {
 	return v, source, err
 }
 
-func readSecret(cmd *cobra.Command, key string) (string, error) {
+func readSecret(cmd *cobra.Command, prompt string) (string, error) {
 	in := cmd.InOrStdin()
 	var b []byte
 	var err error
 	if f, ok := in.(*os.File); ok && term.IsTerminal(int(f.Fd())) {
-		fmt.Fprintf(cmd.ErrOrStderr(), "Enter %s: ", key)
+		fmt.Fprintf(cmd.ErrOrStderr(), "Enter %s: ", prompt)
 		b, err = term.ReadPassword(int(f.Fd()))
 		fmt.Fprintln(cmd.ErrOrStderr())
 	} else {
@@ -67,15 +68,31 @@ func (o *options) configCmd() *cobra.Command {
 		}
 		return nil
 	}
-	for _, item := range []struct{ name, key string }{{"set-cookie", config.Cookie}, {"set-csrf-token", config.CSRF}} {
-		g.AddCommand(&cobra.Command{Use: item.name, Short: "Save " + item.key + " from hidden input or stdin", Args: arguments(0, 0), RunE: func(cmd *cobra.Command, _ []string) error {
-			v, err := readSecret(cmd, item.key)
+	g.AddCommand(&cobra.Command{
+		Use:     "set-cookie",
+		Aliases: []string{"set-session"},
+		Short:   "Save HiDevLab sessionId (or full Cookie header) from hidden input or stdin",
+		Args:    arguments(0, 0),
+		RunE: func(cmd *cobra.Command, _ []string) error {
+			v, err := readSecret(cmd, "HiDevLab sessionId (or full Cookie header)")
 			if err != nil {
 				return err
 			}
-			return o.storage().Set(item.key, v)
-		}})
-	}
+			return o.storage().Set(config.Cookie, api.NormalizeCookie(v))
+		},
+	})
+	g.AddCommand(&cobra.Command{
+		Use:   "set-csrf-token",
+		Short: "Save csrf-token from hidden input or stdin",
+		Args:  arguments(0, 0),
+		RunE: func(cmd *cobra.Command, _ []string) error {
+			v, err := readSecret(cmd, config.CSRF)
+			if err != nil {
+				return err
+			}
+			return o.storage().Set(config.CSRF, strings.TrimSpace(v))
+		},
+	})
 	g.AddCommand(&cobra.Command{Use: "clear-csrf-token", Short: "Clear the saved CSRF token", Args: arguments(0, 0), RunE: func(*cobra.Command, []string) error { return o.storage().Set(config.CSRF, "") }})
 	g.AddCommand(&cobra.Command{Use: "status", Short: "Show credential sources and availability", Args: arguments(0, 0), RunE: func(cmd *cobra.Command, _ []string) error {
 		type status struct {

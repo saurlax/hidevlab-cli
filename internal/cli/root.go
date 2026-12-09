@@ -64,7 +64,7 @@ func newRoot(version string, store config.Store) *cobra.Command {
 	root.SilenceUsage = true
 	root.SetFlagErrorFunc(func(_ *cobra.Command, err error) error { return usageError{err} })
 	f := root.PersistentFlags()
-	f.StringVar(&o.cookie, "cookie", "", "Session cookie override")
+	f.StringVar(&o.cookie, "cookie", "", "HiDevLab sessionId or Cookie header override")
 	f.StringVar(&o.csrf, "csrf-token", "", "CSRF token override")
 	f.StringVar(&o.path, "config", "", "Explicit plaintext credential file")
 	f.StringVar(&o.base, "base-url", api.BaseURL, "Gateway base URL")
@@ -135,7 +135,7 @@ func (o *options) run(cmd *cobra.Command, requests []api.Request, format func([]
 		return err
 	}
 	if cookie == "" {
-		return errors.New("save a session cookie with hidevlab config set-cookie")
+		return errors.New("save a HiDevLab sessionId with hidevlab config set-cookie")
 	}
 	token, source, err := o.resolve(config.CSRF)
 	if err != nil {

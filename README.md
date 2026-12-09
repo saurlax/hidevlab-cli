@@ -18,7 +18,7 @@ hidevlab account quota
 hidevlab env list
 ```
 
-At the hidden prompt, paste the Cookie header value from a signed-in HiDevLab request. The default store is the system keyring. See the [authentication guide](docs/authentication.md) for browser instructions and headless use.
+At the hidden prompt, paste the `sessionId` cookie value from Developer Tools → Application → Cookies → `https://hidevlab.huawei.com` (no `sessionId=` prefix required; full `Cookie` headers are also accepted). The default store is the system keyring. See the [authentication guide](docs/authentication.md) for browser instructions and headless use.
 
 ## Use
 

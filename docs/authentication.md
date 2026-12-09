@@ -1,6 +1,6 @@
 # Authentication
 
-Sign in to [HiDevLab](https://hidevlab.huawei.com/) in your browser. In Developer Tools → Network, select an authenticated HiDevLab gateway request. Copy the value of its `Cookie` request header and run:
+Sign in to [HiDevLab](https://hidevlab.huawei.com/) in your browser. In Developer Tools → **Application → Cookies → `https://hidevlab.huawei.com`**, copy the value of the `sessionId` cookie (for example `HIDEVGW...`; no `sessionId=` prefix is required—bare `sessionId` values, `sessionId=...`, and full `Cookie` headers are all accepted) and run:
 
 ```sh
 hidevlab config set-cookie
@@ -8,7 +8,7 @@ hidevlab config status
 hidevlab account whoami
 ```
 
-Paste the value at the hidden prompt. The setter also reads a single line from piped stdin. Status prints each credential’s source and whether it is configured.
+Paste the `sessionId` value at the hidden prompt (`hidevlab config set-session` is an alias for `set-cookie`). The setter also reads a single line from piped stdin and automatically formats bare `sessionId` values as `sessionId=<value>`. Status prints each credential’s source and whether it is configured.
 
 | Credential | Flag | Environment | Keyring account |
 | --- | --- | --- | --- |
