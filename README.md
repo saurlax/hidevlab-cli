@@ -1,6 +1,6 @@
 # HiDevLab CLI
 
-[![CI](https://github.com/saurlax/hidevlab-cli/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/saurlax/hidevlab-cli/actions/workflows/ci.yml)
+[![Build](https://github.com/saurlax/hidevlab-cli/actions/workflows/build.yml/badge.svg?branch=main)](https://github.com/saurlax/hidevlab-cli/actions/workflows/build.yml)
 [![Go](https://img.shields.io/badge/go-1.26-blue)](go.mod)
 
 Manage HiDevLab NPU development environments from the terminal. Inspect your card-hour balance, choose a device and image, start or stop environments, and retrieve SSH connection details.
